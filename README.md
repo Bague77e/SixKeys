@@ -3,7 +3,7 @@
 SixKeys brings **ChatGPT, Work and Codex** to the six Agent Keys on a **Work Louder Creator Micro 2**. See which conversations are running, spot a new reply and jump back in without opening the sidebar.
 
 <p align="center">
-  <img src="docs/SixKeys.png" width="574" alt="White Creator Micro 2 with the SixKeys menu showing six fictional conversations and their status lights">
+  <img src="docs/SixKeys.png" width="574" alt="Black Creator Micro 2 with six translucent Agent Keys and a clear Voice key alongside the SixKeys menu with six sample conversations">
 </p>
 
 **[Download SixKeys for Apple silicon](https://github.com/Bague77e/SixKeys/releases/download/v2.6.0-preview.48/SixKeys-2.6.0-preview.48-arm64.dmg)** · macOS 14+ · [Preview 2.6.0, build 48](https://github.com/Bague77e/SixKeys/releases/tag/v2.6.0-preview.48)
@@ -47,13 +47,12 @@ To go back to the original keys, choose **Input → Switch to Native Codex** or 
 ## How it works
 
 ```mermaid
-flowchart TD
-    A["ChatGPT desktop"] -->|Local activity| B["SixKeys"]
-    B -->|Light settings| C["Work Louder Input"]
-    C -->|Update LEDs| D["Creator Micro 2"]
-    D -->|Key press| C
-    C -->|Key event| B
-    B -->|Open conversation| A
+flowchart LR
+    A["ChatGPT desktop"] -->|Activity| B["SixKeys"]
+    B -->|Lights| C["Work Louder Input"]
+    C <--> D["Creator Micro 2"]
+    C -->|Key press| B
+    B -->|Open chat| A
 ```
 
 **SixKeys** reads local conversation metadata and recent desktop logs. It matches each conversation to its current key and decides which color to show.
@@ -66,4 +65,4 @@ SixKeys requires no OpenAI API key. It stores Input authorization locally. Delay
 
 [Privacy and removal](PRIVACY.md) · [Release notes](docs/RELEASE-NOTES.md) · [Build and test](docs/TESTING.md) · [Third-party licenses](THIRD_PARTY.md)
 
-*Independent project. Unaffiliated with Work Louder or OpenAI. [Creator Micro 2 product image](https://www.worklouder.cc/shop/keyboards/creator-micro-2-white) © Work Louder. The menu uses fictional conversations.*
+*Independent project. Unaffiliated with Work Louder or OpenAI. [Creator Micro 2 product image](https://www.worklouder.cc/creator-micro-2) © Work Louder. The menu uses fictional conversations. The keyboard lighting in the product image is illustrative.*
