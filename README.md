@@ -65,4 +65,4 @@ SixKeys requires no OpenAI API key. It stores Input authorization locally. Delay
 
 [Privacy and removal](PRIVACY.md) · [Release notes](docs/RELEASE-NOTES.md) · [Build and test](docs/TESTING.md) · [Third-party licenses](THIRD_PARTY.md)
 
-*Independent project. Unaffiliated with Work Louder or OpenAI. [Creator Micro 2 product image](https://www.worklouder.cc/creator-micro-2) © Work Louder. The menu uses fictional conversations. The keyboard lighting in the product image is illustrative.*
+*Independent project. Unaffiliated with Work Louder or OpenAI. [Creator Micro 2 product image](https://www.worklouder.cc/creator-micro-2) © Work Louder. The cover pairs fictional chats with simulated lights and key icons inspired by [Codex Micro](https://www.worklouder.cc/codex-micro).*
