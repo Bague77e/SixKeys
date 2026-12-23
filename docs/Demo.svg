@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1080" height="485" viewBox="0 0 1080 485" role="img" aria-labelledby="title desc">
+<title id="title">How SixKeys follows a conversation</title>
+<desc id="desc">Six sample conversations and the matching six physical keys. The first key changes from blue to green when the hike plan is ready, then turns white when the user opens it.</desc>
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2=".85" y2="1"><stop stop-color="#1d2637"/><stop offset="1" stop-color="#0e1119"/></linearGradient>
+  <linearGradient id="cap" x1="0" y1="0" x2=".08" y2="1"><stop stop-color="#414a5b"/><stop offset="1" stop-color="#232936"/></linearGradient>
+  <linearGradient id="body" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#30394a"/><stop offset="1" stop-color="#1a1e29"/></linearGradient>
+  <g id="key"><rect y="6" width="90" height="88" rx="17" fill="#090c13"/><rect width="90" height="86" rx="17" fill="url(#cap)" stroke="#657188"/><rect x="7" y="5" width="76" height="70" rx="13" fill="#2c3341" stroke="#424b59"/><rect x="31" y="61" width="28" height="5" rx="2.5" fill="currentColor"/></g>
+  <style>
+    text{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;fill:#f3f6fc;font-size:20px}
+    .label{fill:#a4b3c9;font-size:14px;font-weight:600;letter-spacing:2px}
+    .number{font-family:Menlo,monospace;fill:#94a6c1;font-size:15px}
+    .caption{font-size:30px;font-weight:600;letter-spacing:-.6px}
+    .keynum{font-size:23px;font-weight:500;text-anchor:middle}
+    .a{opacity:1}.b,.c{opacity:0}
+    @media (prefers-reduced-motion:no-preference){
+      .a{animation:run 9s infinite}.b{animation:ready 9s infinite}.c{animation:read 9s infinite}
+      #first{animation:press 9s infinite}
+    }
+    @keyframes run{0%,28%,100%{opacity:1}32%,96%{opacity:0}}
+    @keyframes ready{0%,28%,64%,100%{opacity:0}32%,60%{opacity:1}}
+    @keyframes read{0%,60%,100%{opacity:0}64%,96%{opacity:1}}
+    @keyframes press{0%,58%,65%,100%{transform:translateY(0)}61%,62%{transform:translateY(5px)}}
+  </style>
+</defs>
+<rect width="1080" height="485" rx="24" fill="url(#bg)"/>
+<text x="50" y="47" class="label">SIXKEYS  /  INTERACTION DEMO</text>
+<g class="a"><text x="50" y="97" class="caption">Plan a hike in ChatGPT. Keep working in Codex.</text><text x="1030" y="94" text-anchor="end" class="label">01 / RUNNING</text></g>
+<g class="b"><text x="50" y="97" class="caption">The plan is ready. Key 1 stays green.</text><text x="1030" y="94" text-anchor="end" class="label">02 / UNREAD</text></g>
+<g class="c"><text x="50" y="97" class="caption">Press key 1 to open the plan and clear the light.</text><text x="1030" y="94" text-anchor="end" class="label">03 / READ</text></g>
+<path d="M50 126H1030" stroke="#394253"/>
+<text x="50" y="166" class="label">RECENT CONVERSATIONS</text>
+<text x="590" y="166" class="label">CREATOR MICRO 2  /  SIX AGENT KEYS</text>
+<rect x="45" y="184" width="467" height="39" rx="9" fill="#ffffff" opacity=".07"/>
+<g transform="translate(64,204)">
+  <circle class="a" r="7" fill="#50a2ff"/><circle class="b" r="7" fill="#48e699"/><circle class="c" r="7" fill="#edf1fb"/>
+  <circle cy="44" r="7" fill="#edf1fb"/><circle cy="88" r="7" fill="#ff9a46"/><circle cy="132" r="7" fill="#edf1fb"/><circle cy="176" r="7" fill="#f65e75"/><circle cy="220" r="7" fill="#edf1fb"/>
+  <g transform="translate(25,7)">
+    <text class="number">1</text><text class="number" y="44">2</text><text class="number" y="88">3</text><text class="number" y="132">4</text><text class="number" y="176">5</text><text class="number" y="220">6</text>
+    <text x="31">Plan a weekend hike</text><text x="31" y="44">Fix calendar spacing</text><text x="31" y="88">Review the launch notes</text><text x="31" y="132">Sketch a new icon</text><text x="31" y="176">Run the test suite</text><text x="31" y="220">Draft a recipe</text>
+    <g text-anchor="end"><text x="405" class="number">ChatGPT</text><text x="405" class="number" y="44">Codex</text><text x="405" class="number" y="88">Work</text><text x="405" class="number" y="132">ChatGPT</text><text x="405" class="number" y="176">Codex</text><text x="405" class="number" y="220">ChatGPT</text></g>
+  </g>
+</g>
+<g transform="translate(590,188)">
+  <rect width="440" height="254" y="5" rx="29" fill="#070a10"/><rect width="440" height="251" rx="29" fill="url(#body)" stroke="#495467"/>
+  <g transform="translate(23,24)" color="#edf1fb">
+    <g id="first">
+      <use xlink:href="#key"/>
+      <g class="a"><rect width="90" height="86" rx="17" fill="#2876ed" stroke="#80bbff"/><rect x="31" y="61" width="28" height="5" rx="2.5" fill="white"/></g>
+      <g class="b"><rect width="90" height="86" rx="17" fill="#108053" stroke="#60f6af"/><rect x="31" y="61" width="28" height="5" rx="2.5" fill="#8fffc6"/></g>
+      <text x="45" y="43" class="keynum">1</text>
+    </g>
+    <use xlink:href="#key" x="101"/><text x="146" y="43" class="keynum">2</text>
+    <g transform="translate(0 108)">
+      <use xlink:href="#key" color="#ff9a46"/><text x="45" y="43" class="keynum">3</text>
+      <use xlink:href="#key" x="101"/><text x="146" y="43" class="keynum">4</text>
+      <use xlink:href="#key" x="202" color="#f65e75"/><text x="247" y="43" class="keynum">5</text>
+      <use xlink:href="#key" x="303"/><text x="348" y="43" class="keynum">6</text>
+    </g>
+    <g transform="translate(294,45)">
+      <circle r="45" fill="#131822" stroke="#475165"/><circle r="36" fill="url(#cap)" stroke="#687487"/><path d="M0 -30V-20" stroke="#adb7c8" stroke-width="3.5" stroke-linecap="round"/>
+    </g>
+  </g>
+</g>
+</svg>
