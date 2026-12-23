@@ -46,14 +46,7 @@ To go back to the original keys, choose **Input → Switch to Native Codex** or 
 
 ## How it works
 
-```mermaid
-flowchart LR
-    A["ChatGPT desktop"] -->|Activity| B["SixKeys"]
-    B -->|Lights| C["Work Louder Input"]
-    C <--> D["Creator Micro 2"]
-    C -->|Key press| B
-    B -->|Open chat| A
-```
+![SixKeys reads ChatGPT desktop activity and sends light updates through Work Louder Input to Creator Micro 2. Key presses travel back through Input to SixKeys to open the matching chat.](docs/How-it-works.webp)
 
 **SixKeys** reads local conversation metadata and recent desktop logs. It matches each conversation to its current key and decides which color to show.
 
