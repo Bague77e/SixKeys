@@ -6,7 +6,7 @@ SixKeys brings **ChatGPT, Work and Codex** to the six Agent Keys on a **Work Lou
   <img src="docs/SixKeys.png" width="574" alt="White Creator Micro 2 with the SixKeys menu showing six fictional conversations and their status lights">
 </p>
 
-**[Download SixKeys for Apple silicon](https://github.com/Dagoner/SixKeys/releases/download/v2.6.0-preview.48/SixKeys-2.6.0-preview.48-arm64.dmg)** · macOS 14+ · [Preview 2.6.0, build 48](https://github.com/Dagoner/SixKeys/releases/tag/v2.6.0-preview.48)
+**[Download SixKeys for Apple silicon](https://github.com/Bague77e/SixKeys/releases/download/v2.6.0-preview.48/SixKeys-2.6.0-preview.48-arm64.dmg)** · macOS 14+ · [Preview 2.6.0, build 48](https://github.com/Bague77e/SixKeys/releases/tag/v2.6.0-preview.48)
 
 This preview is ad hoc signed and has not been notarized by Apple. macOS may block the first launch. Review [Apple’s guidance](https://support.apple.com/guide/mac-help/open-a-mac-app-from-an-unknown-developer-mh40616/mac) before opening it.
 
