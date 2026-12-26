@@ -141,6 +141,12 @@ try{
   mode('normal');send('enable');await wait('active');await quit()
   assert.equal(trace().split('add\n').length,2)
   mode('taps')
+  const project='g-p-'+'a'.repeat(32)
+  const projectLink='https://chatgpt.com/g/'+project+'-sample-project/c/'+id
+  sql('sqlite/codex.db',`ALTER TABLE local_thread_catalog ADD COLUMN project_id TEXT;
+    UPDATE local_thread_catalog SET project_id='${project}',conversation_origin='tpp'`)
+  sql('.codex-global-state.sqlite',`INSERT INTO settings VALUES
+    ('electron-owner-atoms:${owner}','desktop-last-route-v1','"/g/${project}-sample-project/c/${id}"')`)
   fs.writeFileSync(db+'config.toml','codex-micro-single-tap-agent-keys=false')
   start();send(begin);await wait('active')
   const tap=async()=>{child.send(1);await delay(125)}
@@ -148,12 +154,22 @@ try{
   await tap()
   assert(!events.some(e=>e.url),'first tap must not raise a background window')
   await tap()
-  assert.equal((await wait('url')).foregroundOnly,false)
+  const opened=await wait('url')
+  assert.equal(opened.foregroundOnly,false)
+  assert.equal(opened.url,projectLink)
+  assert.equal(events.filter(e=>e.url).length,0,'a double tap dispatches only once')
   await changeFocus('front')
   await tap()
   const switched=await wait('url')
   assert.equal(switched.foregroundOnly,true)
-  assert.equal(switched.url,'https://chatgpt.com/c/'+id)
+  assert.equal(switched.url,projectLink)
+  sql('sqlite/codex.db',`UPDATE local_thread_catalog SET project_id='g-p-${'b'.repeat(32)}'`)
+  await tap()
+  assert.equal((await wait('url')).url,'https://chatgpt.com/g/g-p-'+'b'.repeat(32)+'/c/'+id)
+  sql('sqlite/codex.db','UPDATE local_thread_catalog SET project_id=NULL')
+  await tap()
+  assert.equal((await wait('url')).url,'https://chatgpt.com/c/'+id)
+  console.log('PASS direct Work project navigation, one URL per double tap, move and removal')
   await changeFocus('back')
   await tap()
   await changeFocus('front');await changeFocus('back')
@@ -185,10 +201,12 @@ try{
   catalogDB.exec('delete from local_thread_catalog')
   for(const [i,cid] of keyIds.entries()){
     const h=i%3===2?'local':'chatgpt:a:u'
-    catalogDB.prepare('insert into local_thread_catalog values(?,?,?,?,?,?,?,?,?,?,?)').run(cid,h,h==='local'?'vscode':'chatgpt',50-i,1,null,i%3===1?'tpp':null,'Sample '+i,0,null,1)
+    catalogDB.prepare('insert into local_thread_catalog values(?,?,?,?,?,?,?,?,?,?,?,?)').run(cid,h,h==='local'?'vscode':'chatgpt',50-i,1,null,i%3===1?'tpp':null,'Sample '+i,0,null,1,i<3?project:null)
   }
   setSetting('desktop-last-route-v1','/c/'+keyIds[0])
   const lightEvents=[],links=[]
+  const projectSlug=project+'-current-name'
+  fs.appendFileSync(logDir+'/test-t0-log.log',new Date().toISOString()+' info IAB_LIFECYCLE received browser sidebar owner sync conversationId='+keyIds[0]+' ownerRoutePath=/g/'+projectSlug+'/c/'+keyIds[0]+'?test=discard windowId=1\n')
   start()
   child.on('message',m=>{if(m.light)lightEvents.push({...m.light,at:performance.now()})})
   createInterface({input:child.stdout}).on('line',line=>{
@@ -211,7 +229,8 @@ try{
     const k=i%6,at=performance.now()
     child.send(k+1)
     await until(()=>links.length>i)
-    assert.equal(links[i].url,(k%3===2?'codex://threads/':'https://chatgpt.com/c/')+keyIds[k])
+    const base=k%3===2?'codex://threads/':k<2?'https://chatgpt.com/g/'+projectSlug+'/c/':'https://chatgpt.com/c/'
+    assert.equal(links[i].url,base+keyIds[k])
     inputTimes.push(links[i].at-at)
     await delay(25)
   }

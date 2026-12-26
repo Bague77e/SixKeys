@@ -97,6 +97,8 @@ func checkedLink(_ target:String) -> URL? {
     guard let u=URL(string:target),UUID(uuidString:u.lastPathComponent) != nil,
           u.user==nil,u.password==nil,u.port==nil,u.fragment==nil else{return nil}
     if target=="https://chatgpt.com/c/"+u.lastPathComponent {return u}
+    if target.hasPrefix("https://chatgpt.com/g/"),
+       target.range(of:"^https://chatgpt[.]com/g/g-p-[a-f0-9]{32}(-[a-zA-Z0-9_-]{1,160})?/c/[a-fA-F0-9-]{36}\\z",options:.regularExpression) != nil {return u}
     let base="codex://threads/"+u.lastPathComponent
     if target==base {return u}
     guard target.hasPrefix(base+"?hostId=remote-control%3Aenv_"),
@@ -114,6 +116,16 @@ func verifyLocalHelpers(){
         print("PASS login item registration, approval and disable decisions")
         let id="12345678-1234-1234-1234-123456789abc"
         precondition(checkedLink("https://chatgpt.com/c/"+id) != nil)
+        let project="https://chatgpt.com/g/g-p-"+String(repeating:"a",count:32)
+        for suffix in ["","-sample-project"] {
+            let link=project+suffix+"/c/"+id
+            precondition(checkedLink(link)?.absoluteString==link)
+            precondition(checkedLink(link+"?redirect=bad")==nil)
+            precondition(checkedLink(link+"#fragment")==nil)
+        }
+        precondition(checkedLink(project+"/../c/"+id)==nil)
+        precondition(checkedLink(project+"-%2Fother/c/"+id)==nil)
+        print("PASS project conversation links and rejection of malformed paths")
         precondition(checkedLink("codex://threads/"+id+"?hostId=remote-control%3Aenv_demo") != nil)
         precondition(checkedLink("https://chatgpt.com/c/"+id+"?redirect=bad")==nil)
         precondition(checkedLink("codex://threads/"+id+"?hostId=bad")==nil)

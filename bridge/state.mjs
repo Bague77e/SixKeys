@@ -7,6 +7,8 @@ import {DatabaseSync} from 'node:sqlite'
 const base=path.join(os.homedir(),'.codex')
 export const uuid=/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i
 const remote=/^remote-control:env_[a-zA-Z0-9_-]+$/
+const projectID=/^g-p-[a-f0-9]{32}$/
+const projectPath=/^\/g\/(g-p-[a-f0-9]{32})(-[a-z0-9_-]{1,160})?\/c\/([a-f0-9-]{36})(?:[?#]|$)/i
 const openDB=(p)=>new DatabaseSync(path.join(base,p),{readOnly:true,timeout:60})
 function setting(db,key,scope='global'){
   return JSON.parse(db.prepare('SELECT value FROM settings WHERE scope=? AND key=?').get(scope,key)?.value??'null')
@@ -22,7 +24,10 @@ export function preferences(){
 }
 export function route(row){
   if(!row || !uuid.test(row.id))return null
-  if(row.kind==='chatgpt'||row.kind==='work')return 'https://chatgpt.com/c/'+row.id
+  if(row.kind==='chatgpt'||row.kind==='work'){
+    const project=typeof row.project==='string'&&/^g-p-[a-f0-9]{32}(?:-[a-z0-9_-]{1,160})?$/i.test(row.project)
+    return 'https://chatgpt.com'+(project?'/g/'+row.project:'')+'/c/'+row.id
+  }
   if(row.kind!=='codex')return null
   if(row.host==='local')return 'codex://threads/'+row.id
   if(remote.test(row.host))return 'codex://threads/'+row.id+'?hostId='+encodeURIComponent(row.host)
@@ -49,6 +54,13 @@ export class Hints {
   codexStarts=new Map()
   localChats=new Map()
   chatVisits=new Map()
+  // Retain only the desktop's canonical project segment, never a whole URL.
+  // A conversation's current catalog membership always takes precedence.
+  projectNames=new Map()
+  rememberProject(path){
+    const match=projectPath.exec(path)
+    if(match?.[2]&&uuid.test(match[3]))this.projectNames.set(match[1],match[1]+match[2])
+  }
   priorVisits=new Map()
   ended=new Map()
   deleted=new Set()
@@ -207,6 +219,7 @@ export class Hints {
       }
       if(line.includes('received browser sidebar owner sync')){
         const path=token('ownerRoutePath')?.replace(/%3A/ig,':')
+        this.rememberProject(path)
         if(path && at>=(this.recentRoute?.at??0)){
           // The native controller can start its own write ~65 ms after a
           // sidebar route change, including changes made without key presses.
@@ -442,7 +455,11 @@ export class Catalog {
     this.history=openDB('thread_history_1.sqlite')
     this.state=openDB('state_5.sqlite')
     this.hints=new Hints()
+    // Older desktop catalogs have no project_id column.
+    const project=this.db.prepare('PRAGMA table_info(local_thread_catalog)').all()
+      .some(c=>c.name==='project_id')?'project_id':'NULL'
     const eligible=`SELECT thread_id AS id,host_id AS host,source_kind AS source,
+      ${project} AS project,
       source_recency_at AS at,source_updated_at AS updated,chatgpt_async_status AS async,
       conversation_origin AS origin,substr(display_title,1,80) AS title FROM local_thread_catalog
       WHERE host_id=? AND missing_candidate=0 AND source_kind IN ('chatgpt','vscode','cli','exec')
@@ -618,6 +635,7 @@ export class Catalog {
     const active=new Set(turns.map(r=>r.thread_id))
     if(this.owner!==owner){this.hints=new Hints();this.earlyTurns=new Map();this.seen=new Map();this.remoteRuns=new Map();this.owner=owner}
     this.hints.tick()
+    if(!this.hints.recentRoute)this.hints.rememberProject(savedPath)
     const recent=this.hints.recentRoute
     const path=recent && recent.at>=this.hints.started && now-recent.at<1650 ? recent.path : savedPath
     const selected=selectedId(path,bindings)
@@ -694,6 +712,9 @@ export class Catalog {
       const local=r.host==='local'?this.turn.get(r.id):null
       const selectedNow=selected===r.id||!!r.localKey&&path.split(/[?#]/)[0].endsWith('/'+r.localKey)
       const row={id:r.id,title:r.title,host:r.host===host?'chatgpt':r.host,kind:r.host===host?(r.origin==='tpp'?'work':'chatgpt'):'codex',selected:selectedNow}
+      // Opening /c/<id> for a project chat causes an extra route transition
+      // during activation. Use the same destination as the desktop sidebar.
+      if(r.host===host&&projectID.test(r.project))row.project=this.hints.projectNames.get(r.project)??r.project
       if(r.localKey)row.localKey=r.localKey
       if(r.pending)row.pending=true
       let hint=this.hints.get(r.id,1000*r.updated,now,bindings)

@@ -8,7 +8,7 @@ Before setup, the sample menu runs in memory. It does not start the bridge or ac
 | --- | --- |
 | ~/.codex/config.toml | Read Codex Micro tap, recency and lighting preferences. |
 | ~/.codex/.codex-global-state.sqlite | Identify the active account, allowed remote hosts, last route and thread bindings. For delayed chat updates, a read-only SQLite query returns only a conversation key and numeric resume deadline, never the resume token or message contents. |
-| ~/.codex/sqlite/codex.db | Read titles, conversation identifiers, origin, timestamps and activity. |
+| ~/.codex/sqlite/codex.db | Read titles, conversation and project identifiers, origin, timestamps and activity. |
 | ~/.codex/thread_history_1.sqlite and ~/.codex/state_5.sqlite | Read turn status, ordering and receipt markers. |
 | ~/Library/Logs/com.openai.codex and ~/Library/Logs/input/main.log | Read recent log segments for lifecycle, routing and device timing events. |
 | ~/Library/Application Support/input/input_storage.json | Match the device, profile, controls and layer layout. |

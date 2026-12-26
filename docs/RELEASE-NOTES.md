@@ -1,14 +1,14 @@
-# SixKeys 2.6.0 Preview · Build 49
+# SixKeys 2.6.0 Preview · Build 50
 
-Fixes a blue Agent Key that could stay lit after a Work conversation ended.
+Fixes an intermittent ChatGPT error page when switching to a project conversation from another app.
 
 ## What changed
 
-A new Work chat can start with a temporary ID and finish under its permanent ID. SixKeys now matches the two, so an old running state can no longer override a later completion, cancellation or error.
+SixKeys now opens the conversation directly in its project when the desktop app provides a project ID. This skips an extra redirect that could interrupt the switch. Conversations outside projects and native Codex links work as before.
 
-An unread reply turns the key green. Opening the chat clears it. Sending a follow-up turns the key blue again. Key bindings and tap timing are unchanged.
+Double-tap an Agent Key from another app, then tap once to switch while ChatGPT is in front. Key timing and lighting are unchanged.
 
-## Updating from Build 48
+## Updating from Build 49
 
 Choose **Quit and Restore Codex**, replace SixKeys in **Applications** with the copy from the new DMG and reopen it. Keep your existing SixKeys layer and leave Work Louder Input running.
 

@@ -1,6 +1,12 @@
 # Change log
 
-## 2.6.0-preview.49 · Public preview
+## 2.6.0-preview.50 · Public preview
+
+- Open ChatGPT and Work conversations directly in their project to avoid an intermittent error page when switching from another app.
+- Use the current project ID when a chat moves. Keep the standard conversation link for chats outside projects and older catalogs without project information.
+- Test background double taps, foreground single taps, project changes and link validation.
+
+## 2.6.0-preview.49 · Previous preview
 
 - Fix a blue Agent Key that could stay lit after a Work conversation finished or was canceled. SixKeys now matches the final status to the temporary ID used when the chat started.
 - Keep the key linked to the same chat while the conversation list catches up. A newer turn can still light it blue.

@@ -6,7 +6,7 @@ By default, the six Agent Keys on the **Work Louder Creator Micro 2** work only 
   <img src="docs/SixKeys.png" width="574" alt="A Creator Micro 2 with key lights matching the conversation status dots in the SixKeys menu">
 </p>
 
-**[Download SixKeys for Apple silicon](https://github.com/Bague77e/SixKeys/releases/download/v2.6.0-preview.49/SixKeys-2.6.0-preview.49-arm64.dmg)** · macOS 14+ · [Preview 2.6.0, build 49](https://github.com/Bague77e/SixKeys/releases/tag/v2.6.0-preview.49)
+**[Download SixKeys for Apple silicon](https://github.com/Bague77e/SixKeys/releases/download/v2.6.0-preview.50/SixKeys-2.6.0-preview.50-arm64.dmg)** · macOS 14+ · [Preview 2.6.0, build 50](https://github.com/Bague77e/SixKeys/releases/tag/v2.6.0-preview.50)
 
 This preview is ad hoc signed and hasn’t been notarized by Apple. macOS may block the first launch. See [Apple’s guidance](https://support.apple.com/guide/mac-help/open-a-mac-app-from-an-unknown-developer-mh40616/mac).
 
