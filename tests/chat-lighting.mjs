@@ -189,6 +189,91 @@ pulse(work)
 now+=3600001
 assert.notEqual(get(work).status,'working')
 console.log('PASS long Work follow-up, old route, newer completion and bounded fallback')
+// A new Work session is prepared on a local route but the renderer reports
+// completion on its server ID. There need not be a local cancellation.
+const prepared=key=>emit('IAB_LIFECYCLE prepared local Work session route conversationId='+key)
+const fresh='local-chatgpt:'+randomUUID(),bound=randomUUID(),other=randomUUID()
+now+=3000
+go(fresh);prepared(fresh)
+assert.equal(read()[0].status,'working')
+now+=250
+set('client-thread-bindings-v1',{[fresh]:bound})
+add(bound,now,'tpp')
+pulse(bound)
+now+=3000
+add(other,now,'tpp');go(other)
+assert.equal(read()[1].id,bound)
+change(other,'idle')
+assert.equal(get(bound).status,'working')
+now+=1000
+change(bound,'idle')
+assert.equal(get(bound).status,'unread')
+assert.equal(lighting(read(),1)[1].color,color.unread)
+go(bound)
+assert.equal(get(bound).status,'idle')
+now+=10000
+assert.equal(get(bound).status,'idle')
+marks(entry(bound))
+pulse(bound)
+now+=1000
+change(bound,'idle')
+now+=5000
+read()
+now+=4100
+assert.equal(get(bound).status,'idle')
+marks()
+now+=500
+prepared(bound)
+pulse(bound)
+now+=1000
+change(bound,'error')
+assert.equal(get(bound).status,'error')
+console.log('PASS bound Work route: second key clears blue, view clears green, repeat turn and error')
+
+const via='local-chatgpt:'+randomUUID(),clientKey='client-new-thread:'+randomUUID(),server=randomUUID()
+now+=5000
+add(server,now,'tpp')
+emit('IAB_LIFECYCLE received browser sidebar owner sync conversationId='+clientKey+' ownerRoutePath=/c/'+via)
+prepared(via)
+emit('IAB_LIFECYCLE reassigned browser use route sourceConversationId='+via+' targetConversationId='+clientKey)
+emit('IAB_LIFECYCLE received browser sidebar owner sync conversationId='+clientKey+' ownerRoutePath=/c/'+server)
+assert.equal(get(server).status,'working')
+now+=2000
+go(other);assert.equal(get(server).selected,false)
+now+=1000
+emit('[desktop-notifications] received turn-complete conversationId='+server+' turnId='+randomUUID())
+assert.equal(get(server).status,'unread')
+go(server);assert.equal(get(server).status,'idle')
+now+=300
+prepared(via)
+pulse(server)
+now+=750
+emit('IAB_LIFECYCLE canceled local Work session route conversationId='+server)
+assert.notEqual(get(server).status,'working')
+console.log('PASS Work alias without binding, server completion, fresh preparation and server cancellation')
+// Completion may arrive before the first catalog row or before the binding.
+const delayed='local-chatgpt:'+randomUUID(),late=randomUUID()
+now+=5500
+go(delayed);prepared(delayed);read()
+now+=200
+change(late,'idle')
+now+=150
+set('client-thread-bindings-v1',{[delayed]:late})
+assert.equal(get(late).status,'unread')
+now+=4500
+add(late,now,'tpp')
+go(late)
+assert.equal(get(late).status,'idle')
+now+=1000
+prepared(delayed)
+pulse(late)
+now+=300
+change(late,'idle')
+db.prepare('insert into active_chat_turns values(?,?,?,?)').run('a','u',now+1,late)
+assert.equal(get(late).status,'working')
+db.exec('delete from active_chat_turns')
+assert.notEqual(get(late).status,'working')
+console.log('PASS completion before binding/catalog, same chat restarted, active turn preserved')
 const patterns=lighting(['working','unread','attention','error','idle','off'].map(status=>({status})),1)
 assert.deepEqual(patterns.map(x=>x.color),[3166206,65356,0xff6d00,0xff0033,0xffffff,0])
 assert(lighting(read(),0).every(x=>!x.color&&!x.effect))
