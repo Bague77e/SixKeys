@@ -1,6 +1,12 @@
 # Change log
 
-## 2.6.0-preview.48 · Public preview
+## 2.6.0-preview.49 · Public preview
+
+- Fix a blue Agent Key that could stay lit after a Work conversation finished or was canceled. SixKeys now matches the final status to the temporary ID used when the chat started.
+- Keep the key linked to the same chat while the conversation list catches up. A newer turn can still light it blue.
+- Add regression tests for delayed chat IDs, completion before the first catalog update, cancellation, errors and follow-up turns.
+
+## 2.6.0-preview.48 · Previous preview
 
 - Group connection and layer actions under Input. Replace emoji with small colored status dots and explicitly request visible icons on macOS 27. Move removal and privacy guidance to the repository.
 - Keep long Work follow-ups blue beyond ten minutes when the prepared session and account-specific activity agree. End the fallback after an hour or earlier on completion or cancellation.
