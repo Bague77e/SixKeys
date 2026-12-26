@@ -303,13 +303,19 @@ export class Hints {
       }finally{fs.closeSync(fd)}
     }catch{this.batteryAt=0}
   }
+  // Work can start on a local route and finish on its bound server ID.
+  // Only retire a preparation when the matching end is at least as recent.
+  workEnded(id,at){
+    const event=this.events.get(id)
+    return this.ended.get(id)>=at||
+      (event?.at>=at&&['idle','unread','error'].includes(event.value))
+  }
   // Follow-up turns on an existing Work conversation use the server UUID
   // directly. Only promote a matching catalog row in this account.
   workStart(id,now){
     const at=this.running.get(id)
     if(!uuid.test(id)||!at||at>now+5000||now-at>3600000||this.deleted.has(id))return
-    const last=this.events.get(id)
-    if(last?.at>=at&&['idle','unread','error'].includes(last.value))return
+    if(this.workEnded(id,at))return
     return at
   }
   // New Work conversations have a local route before they get a server ID.
@@ -325,6 +331,21 @@ export class Hints {
       const fromAlias=uuid.test(viaAlias)&&(active.has(viaAlias)||selected===viaAlias||byId.has(viaAlias))?viaAlias:null
       const id=uuid.test(bound)?bound:fromAlias
       if(this.deleted.has(id))continue
+      if(id&&this.workEnded(id,at)){
+        // Keep the binding for selection, but don’t promote or relight a
+        // finished chat. A new turn has its own, newer activity signal.
+        const row=byId.get(id)
+        if(row?.host===host)row.localKey=key
+        // If the first catalog entry is still pending, retain the same
+        // target briefly so the completion can be shown and acknowledged.
+        const end=Math.max(this.ended.get(id)||0,this.events.get(id)?.at||0)
+        if(!row&&now-end<90000){
+          const item={id,host,source:'chatgpt',origin:'tpp',at:at/1000,updated:at/1000,
+            title:'New Work Conversation',localKey:key,live:false}
+          rows.push(item);byId.set(id,item)
+        }
+        continue
+      }
       if(!this.localChats.has(key))this.localChats.set(key,at)
       if(id&&byId.has(id)){
         const r=byId.get(id)
@@ -395,6 +416,7 @@ export class Hints {
   get(id,updated,now=Date.now(),bindings={}){
     for(const [key,at] of this.running){
       if(now-at>3600000||!key?.startsWith('local-chatgpt:'))continue
+      if(this.workEnded(id,at))continue
       if(bindings[key]===id)return 'working'
       if(!bindings[key])for(const [alias,src] of this.aliases)
         if(src===key&&this.paths.get(alias)===id)return 'working'
@@ -523,8 +545,7 @@ export class Catalog {
         // Long Work follow-ups can reuse a prepared route. Beyond ten
         // minutes require that second signal, not a deadline alone.
         if(now-at>600000&&!this.hints.running.has(id))continue
-        const event=this.hints.events.get(id)
-        if(this.hints.ended.get(id)>=at||event?.at>=at&&['idle','error','unread'].includes(event.value))continue
+        if(this.hints.workEnded(id,at))continue
         starts.set(id,at)
       }
     }catch{} // Optional on desktop builds without this field.
